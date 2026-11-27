@@ -5,6 +5,7 @@ import { kejadianTiket, type KejadianTiket, type KondisiTiket } from "./notifika
 export const channelUser = (idUser: string) => `private-user-${idUser}`;
 
 const JUDUL: Record<KejadianTiket, string> = {
+  tiket_baru: "Tiket prospek baru dibuat",
   ditugaskan: "Tiket ditugaskan ke kamu",
   po: "Tiket masuk tahap PO",
   revenue: "Tiket masuk tahap Revenue",
@@ -25,13 +26,11 @@ async function muatTiket(idTiket: string) {
   });
 }
 
-/** Snapshot sebelum update, untuk dibandingkan setelahnya. */
 export async function kondisiTiket(idTiket: string): Promise<KondisiTiket | null> {
   const t = await muatTiket(idTiket);
   return t ? { id_user: t.id_user, status: t.status, jenis_tahap: t.tahap.jenis_tahap } : null;
 }
 
-/** Simpan lalu kirim notifikasi. Kegagalan di sini tidak boleh menggagalkan operasi tiket. */
 export async function notifikasiPerubahanTiket(
   idTiket: string,
   sebelum: KondisiTiket | null,
@@ -73,7 +72,6 @@ export async function notifikasiPerubahanTiket(
       await prisma.notifikasi.createMany({
         data: penerima.map((p) => ({ id_user: p.id_user, id_tiket: idTiket, title, message })),
       });
-      // Pusher membatasi 100 channel per trigger.
       for (let i = 0; i < penerima.length; i += 100) {
         await pusher.trigger(
           penerima.slice(i, i + 100).map((p) => channelUser(p.id_user)),

@@ -4,15 +4,19 @@ export interface KondisiTiket {
   jenis_tahap: string;
 }
 
-export type KejadianTiket = "ditugaskan" | "po" | "revenue" | "lost";
+export type KejadianTiket = "tiket_baru" | "ditugaskan" | "po" | "revenue" | "lost";
 
-/** Kejadian yang perlu dinotifikasi dari perubahan tiket; `sebelum` null berarti tiket baru. */
 export function kejadianTiket(
   sebelum: KondisiTiket | null,
   sesudah: KondisiTiket,
 ): KejadianTiket[] {
   const hasil: KejadianTiket[] = [];
-  if (sebelum?.id_user !== sesudah.id_user) hasil.push("ditugaskan");
+
+  if (sebelum === null) {
+    hasil.push("tiket_baru");
+  } else if (sebelum.id_user !== sesudah.id_user) {
+    hasil.push("ditugaskan");
+  }
 
   if (sesudah.status === "lost") {
     if (sebelum?.status !== "lost") hasil.push("lost");

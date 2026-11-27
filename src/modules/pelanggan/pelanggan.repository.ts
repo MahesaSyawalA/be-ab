@@ -93,15 +93,15 @@ export const pelangganRepository = {
         img_url: rest.img_url,
         ...(kontak &&
           kontak.length > 0 && {
-            kontak: {
-              create: kontak.map((k) => ({
-                nama: k.nama,
-                jabatan: k.jabatan,
-                no_telp: k.no_telp,
-                email: k.email,
-              })),
-            },
-          }),
+          kontak: {
+            create: kontak.map((k) => ({
+              nama: k.nama,
+              jabatan: k.jabatan,
+              no_telp: k.no_telp,
+              email: k.email,
+            })),
+          },
+        }),
       },
       include: customerInclude,
     });
