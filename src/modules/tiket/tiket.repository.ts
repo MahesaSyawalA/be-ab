@@ -80,7 +80,6 @@ const ticketInclude = {
           no_penawaran: true,
           revisi_ke: true,
           total_nilai: true,
-          status: true,
         },
         orderBy: { created_at: "desc" as const },
       },
@@ -95,7 +94,7 @@ const ticketInclude = {
     },
     orderBy: { waktu_pindah: "desc" as const },
   },
-};
+} satisfies Prisma.TiketInclude;
 
 function buildOrderBy(
   sortBy: TiketSortBy,
