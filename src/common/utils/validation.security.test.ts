@@ -35,7 +35,7 @@ describe("Security & Validation Audit Suite (BE)", () => {
     { name: "createKontakSchema", schema: createKontakSchema, minErrors: 5 },
     { name: "createNotifikasiSchema", schema: createNotifikasiSchema, minErrors: 3 },
     { name: "createPelangganSchema", schema: createPelangganSchema, minErrors: 6 },
-    { name: "createPenawaranSchema", schema: createPenawaranSchema, minErrors: 7 },
+    { name: "createPenawaranSchema", schema: createPenawaranSchema, minErrors: 6 },
     { name: "createPurchaseOrderSchema", schema: createPurchaseOrderSchema, minErrors: 7 },
     { name: "createRiwayatTahapSchema", schema: createRiwayatTahapSchema, minErrors: 3 },
     { name: "createSquadSchema", schema: createSquadSchema, minErrors: 4 },
@@ -109,7 +109,6 @@ describe("Security & Validation Audit Suite (BE)", () => {
         revisi_ke: 0,
         tanggal_penawaran: "2026-11-22",
         total_nilai: 1000000,
-        status: "draft",
         url_file_penawaran: "javascript:alert(1)",
       });
       expect(result.success).toBe(false);

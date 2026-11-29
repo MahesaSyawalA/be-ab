@@ -26,7 +26,7 @@ async function nextDocNumber(prefix: DocPrefix, now: Date): Promise<string> {
  * Efek samping saat tiket MASUK ke kolom, dibaca dari `jenis_tahap` (bukan nama/id kolom),
  * jadi berlaku untuk kolom dinamis mana pun, termasuk beberapa kolom dengan jenis sama.
  * - quotation: catat tanggal penawaran awal (sekali) + buat `Penawaran` revisi baru.
- * - po: buat `PurchaseOrder`, tandai penawaran terakhir disetujui.
+ * - po: buat `PurchaseOrder` yang tertaut ke penawaran terakhir.
  * - revenue: isi realisasi revenue di PO terakhir + tanggal closing (sekali).
  * shortcut: url file kosong sampai evidence diunggah, nomor dokumen urut per bulan tanpa transaksi DB
  * (dua simpan bersamaan bisa bentrok di kolom unik); upgrade bila penulisan harus atomik.
@@ -57,7 +57,6 @@ export async function createPenawaranRevision(
       revisi_ke: revisi,
       tanggal_penawaran: effectiveDate,
       total_nilai: nilai,
-      status: "dikirim",
       url_file_penawaran: "",
     },
   });
@@ -97,12 +96,6 @@ export async function applyStageEffects(
         nilai_revenue: 0,
       },
     });
-    if (penawaran) {
-      await prisma.penawaran.update({
-        where: { id_penawaran: penawaran.id_penawaran },
-        data: { status: "disetujui" },
-      });
-    }
     return;
   }
 

@@ -408,7 +408,6 @@ async function main() {
         revisi_ke: i % 3 === 0 ? 1 : 0,
         tanggal_penawaran: at(4),
         total_nilai: nilai,
-        status: status === "lost" ? "ditolak" : stageIdx >= 5 ? "disetujui" : "dikirim",
         url_file_penawaran: `https://example.test/files/penawaran-${pad(i + 1, 2)}.pdf`,
         created_at: at(4),
       });

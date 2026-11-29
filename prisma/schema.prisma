@@ -52,13 +52,6 @@ enum JenisEvidence {
   teks
 }
 
-enum StatusPenawaran {
-  draft
-  dikirim
-  disetujui
-  ditolak
-}
-
 enum StatusPurchaseOrder {
   diterima
   diproses
@@ -277,7 +270,6 @@ model Penawaran {
   revisi_ke          Int             @default(0)
   tanggal_penawaran  DateTime
   total_nilai        Decimal @db.Decimal(18, 2)
-  status             StatusPenawaran
   url_file_penawaran String          @db.Text
   created_at         DateTime        @default(now())
   updated_at         DateTime        @updatedAt

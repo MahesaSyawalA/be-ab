@@ -19,7 +19,6 @@ export const penawaranRepository = {
         revisi_ke: data.revisi_ke,
         tanggal_penawaran: new Date(data.tanggal_penawaran),
         total_nilai: data.total_nilai,
-        status: data.status,
         url_file_penawaran: data.url_file_penawaran,
       },
     });
@@ -32,7 +31,6 @@ export const penawaranRepository = {
     const where: Prisma.PenawaranWhereInput = {
       id_tiket: filters.id_tiket,
       id_aktivitas: filters.id_aktivitas,
-      status: filters.status,
       AND: [
         ...(filters.no_penawaran ? [{ no_penawaran: filters.no_penawaran }] : []),
         ...(filters.search ? [{ no_penawaran: { contains: filters.search } }] : []),
@@ -90,7 +88,6 @@ export const penawaranRepository = {
         ...(data.revisi_ke !== undefined && { revisi_ke: data.revisi_ke }),
         ...(data.tanggal_penawaran !== undefined && { tanggal_penawaran: new Date(data.tanggal_penawaran) }),
         ...(data.total_nilai !== undefined && { total_nilai: data.total_nilai }),
-        ...(data.status !== undefined && { status: data.status }),
         ...(data.url_file_penawaran !== undefined && { url_file_penawaran: data.url_file_penawaran }),
       },
     });

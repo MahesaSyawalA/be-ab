@@ -20,7 +20,6 @@ const penawaranSelect = {
   no_penawaran: true,
   revisi_ke: true,
   total_nilai: true,
-  status: true,
 } satisfies Prisma.PenawaranSelect;
 
 const listInclude = {
