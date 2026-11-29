@@ -15,7 +15,6 @@ const tiketWhere = (f: AnalyticsFilters): Prisma.TiketWhereInput => ({
 });
 
 export const analyticsRepository = {
-  /** Tiket won yang closing di periode, lengkap dengan riwayat tahap untuk hitung durasi. */
   getClosedTikets(f: AnalyticsFilters) {
     return prisma.tiket.findMany({
       where: { ...tiketWhere(f), status: "won", tanggal_closing: range(f) },
@@ -30,16 +29,46 @@ export const analyticsRepository = {
   getSales(f: AnalyticsFilters) {
     return prisma.user.findMany({
       where: { ...salesWhere(f), role: "sales", is_active: true },
-      select: { id_user: true, nama: true, biaya_bulanan: true },
+      select: {
+        id_user: true,
+        nama: true,
+        biaya_bulanan: true,
+        id_squad: true,
+        squad: { select: { nama_squad: true } },
+      },
       orderBy: { nama: "asc" },
     });
   },
 
-  /** Kunjungan = aktivitas berjenis `visit` (kolom pertama pipeline). */
   getVisits(f: AnalyticsFilters) {
     return prisma.aktivitas.findMany({
-      where: { jenis_kegiatan: "visit", tanggal: range(f), tiket: tiketWhere(f) },
-      select: { id_user: true },
+      where: {
+        tanggal: range(f),
+        tiket: tiketWhere(f),
+        OR: [
+          { jenis_kegiatan: "visit" },
+          { bukti_kunjungan: { some: {} } },
+        ],
+      },
+      select: {
+        id_aktivitas: true,
+        id_user: true,
+        id_tiket: true,
+        tiket: {
+          select: {
+            id_pelanggan: true,
+            id_user: true,
+            pelanggan: {
+              select: {
+                id_pelanggan: true,
+                nama_outlet: true,
+                tipe_outlet: true,
+                alamat: true,
+              },
+            },
+          },
+        },
+      },
     });
   },
 
@@ -51,17 +80,80 @@ export const analyticsRepository = {
     });
   },
 
-  /** Kandidat revenue; nilai dan tanggalnya ditentukan hitungNilaiRevenue. */
-  // shortcut: filter periode dilakukan di JS, pindahkan ke SQL bila tiket tahap po/revenue sudah ribuan.
   getRevenueTikets(f: AnalyticsFilters) {
     return prisma.tiket.findMany({
       where: { ...tiketWhere(f), status: { not: "lost" }, tahap: { jenis_tahap: { in: ["po", "revenue"] } } },
       select: {
+        id_tiket: true,
         id_user: true,
         status: true,
         tahap: { select: { jenis_tahap: true } },
         purchase_order: true,
-        pelanggan: { select: { id_pelanggan: true, nama_outlet: true, tipe_outlet: true } },
+        pelanggan: { select: { id_pelanggan: true, nama_outlet: true, tipe_outlet: true, alamat: true } },
+      },
+    });
+  },
+
+  getAllPelangganWithStats(f: AnalyticsFilters) {
+    return prisma.pelanggan.findMany({
+      where: f.tipe_outlet ? { tipe_outlet: { contains: f.tipe_outlet } } : undefined,
+      select: {
+        id_pelanggan: true,
+        nama_outlet: true,
+        tipe_outlet: true,
+        alamat: true,
+        tiket: {
+          where: tiketWhere(f),
+          select: {
+            id_tiket: true,
+            id_user: true,
+            status: true,
+            tahap: { select: { jenis_tahap: true } },
+            purchase_order: true,
+            aktivitas: {
+              where: {
+                tanggal: range(f),
+                OR: [
+                  { jenis_kegiatan: "visit" },
+                  { bukti_kunjungan: { some: {} } },
+                ],
+              },
+              select: { id_aktivitas: true },
+            },
+          },
+        },
+      },
+      orderBy: { nama_outlet: "asc" },
+    });
+  },
+
+  getWonTiketsWithDetails(f: AnalyticsFilters) {
+    return prisma.tiket.findMany({
+      where: { ...tiketWhere(f), status: "won", tanggal_closing: range(f) },
+      select: {
+        id_tiket: true,
+        id_user: true,
+        id_pelanggan: true,
+        judul: true,
+        status: true,
+        tahap: { select: { jenis_tahap: true } },
+        purchase_order: true,
+        user: {
+          select: {
+            id_user: true,
+            nama: true,
+            id_squad: true,
+            squad: { select: { nama_squad: true } },
+          },
+        },
+        pelanggan: {
+          select: {
+            id_pelanggan: true,
+            nama_outlet: true,
+            tipe_outlet: true,
+            alamat: true,
+          },
+        },
       },
     });
   },
