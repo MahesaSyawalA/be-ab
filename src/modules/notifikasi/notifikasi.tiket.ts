@@ -54,14 +54,14 @@ export async function notifikasiPerubahanTiket(
           ...(jenis === "ditugaskan"
             ? { AND: { id_user: t.id_user } }
             : {
-                OR: [
-                  { role: "director" },
-                  ...(supervisor ? [{ id_user: supervisor }] : []),
-                  ...(t.user.id_squad
-                    ? [{ role: "sales_manager" as const, id_squad: t.user.id_squad }]
-                    : []),
-                ],
-              }),
+              OR: [
+                { role: "director" },
+                ...(supervisor ? [{ id_user: supervisor }] : []),
+                ...(t.user.id_squad
+                  ? [{ role: "sales_manager" as const, id_squad: t.user.id_squad }]
+                  : []),
+              ],
+            }),
         },
         select: { id_user: true },
       });

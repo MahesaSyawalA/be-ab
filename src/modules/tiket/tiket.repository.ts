@@ -5,6 +5,7 @@ import type { PaginationParams } from "../../common/pagination/pagination.types.
 import { cycleDays } from "../../common/utils/sales-cycle.ts";
 import { hitungNilaiRevenue } from "../../common/utils/nilai-revenue.ts";
 import { applyStageEffects } from "./tiket-stage-effects.ts";
+import { HttpError } from "../../common/utils/http-error.ts";
 import type { JenisTahap } from "../tahap-kanban/tahap-kanban.types.ts";
 import type {
   Tiket,
@@ -51,6 +52,7 @@ function matchPurchaseOrder(act: any, purchaseOrders: any[], usedPoIds: Set<stri
     }, available[0]);
   usedPoIds.add(matched.id_po);
   return {
+    id_po: matched.id_po,
     no_po: matched.no_po,
     tanggal_po: matched.tanggal_po,
     nilai_po: matched.nilai_po,
@@ -175,6 +177,8 @@ export function mapToTiketWithDetails(raw: any): TiketWithDetails {
     tanggal_penawaran_awal: raw.tanggal_penawaran_awal,
     tanggal_closing: raw.tanggal_closing,
     alasan_lost: raw.alasan_lost,
+    harga_final: raw.harga_final !== undefined && raw.harga_final !== null ? Number(raw.harga_final) : null,
+    catatan_harga_final: raw.catatan_harga_final ?? null,
     jumlah_penawaran: raw._count?.penawaran ?? 0,
     nilai_revenue: hitungNilaiRevenue(raw.status, raw.tahap?.jenis_tahap, raw.purchase_order ?? [])?.nilai ?? null,
     durasi_siklus_hari: cycleDays(
@@ -242,6 +246,7 @@ export function mapToTiketWithDetails(raw: any): TiketWithDetails {
       waktu_label: new Date(rw.waktu_pindah).toLocaleDateString("id-ID"),
     })),
     penawaran_list: raw.penawaran ?? [],
+    purchase_order_list: raw.purchase_order ?? [],
   };
 }
 
@@ -383,6 +388,32 @@ export const tiketRepository = {
     const jenis = stageIdForEffect ? await jenisTahapOf(stageIdForEffect) : undefined;
     const isDocumentStage = !!jenis && DOCUMENT_STAGES.includes(jenis);
 
+    const targetJenis = await jenisTahapOf(data.id_tahap ?? existing.id_tahap);
+    const statusAkhir = data.status ?? existing.status;
+    const hargaAkhir = data.harga_final !== undefined ? data.harga_final : existing.harga_final;
+    const catatanAkhir =
+      data.catatan_harga_final !== undefined ? data.catatan_harga_final : existing.catatan_harga_final;
+    const alasanLostAkhir = data.alasan_lost !== undefined ? data.alasan_lost : existing.alasan_lost;
+    const menyentuhHasilAkhir =
+      data.status !== undefined ||
+      data.id_tahap !== undefined ||
+      data.harga_final !== undefined ||
+      data.catatan_harga_final !== undefined ||
+      data.alasan_lost !== undefined;
+    const isTahapAkhir = targetJenis === "revenue" && menyentuhHasilAkhir;
+
+    if (isTahapAkhir && statusAkhir === "won") {
+      if (hargaAkhir === null || hargaAkhir === undefined || Number(hargaAkhir) <= 0) {
+        throw new HttpError(400, "Harga final wajib diisi saat tiket dinyatakan won.");
+      }
+      if (!catatanAkhir?.trim()) {
+        throw new HttpError(400, "Catatan harga final wajib diisi saat tiket dinyatakan won.");
+      }
+    }
+    if (isTahapAkhir && statusAkhir === "lost" && !alasanLostAkhir?.trim()) {
+      throw new HttpError(400, "Alasan lost wajib diisi saat tiket dinyatakan lost.");
+    }
+
     // Catat perpindahan tahap otomatis jika tahap berubah
     if (newTahapId) {
       await prisma.riwayatTahap
@@ -429,18 +460,25 @@ export const tiketRepository = {
         ...(data.alasan_lost !== undefined && {
           alasan_lost: data.alasan_lost,
         }),
+        ...(data.harga_final !== undefined && {
+          harga_final: data.harga_final,
+        }),
+        ...(data.catatan_harga_final !== undefined && {
+          catatan_harga_final: data.catatan_harga_final,
+        }),
       },
       include: ticketInclude,
     });
 
-    if (jenis) {
+    const effectJenis = jenis ?? (isTahapAkhir ? "revenue" : undefined);
+    if (effectJenis) {
       await applyStageEffects(
         id,
-        jenis,
+        effectJenis,
         data.nilai_dokumen ?? data.estimasi_nilai ?? existing.estimasi_nilai,
-        data.status ?? existing.status,
+        statusAkhir,
         data.tanggal_dokumen ?? data.tanggal_penawaran_awal,
-        data.nilai_dokumen,
+        data.nilai_dokumen ?? (statusAkhir === "won" && hargaAkhir ? Number(hargaAkhir) : undefined),
       );
       return this.getById(id);
     }

@@ -1,0 +1,2421 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AB Medical Sales Tracking API",
+    "description": "Dokumentasi lengkap REST API Backend AB Medical untuk import ke Apidog atau Swagger UI.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001/api",
+      "description": "Local Docker / Dev Server"
+    },
+    {
+      "url": "https://api.abmedical.test/api",
+      "description": "Production / Staging Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access Token JWT dari header Authorization: Bearer <token>"
+      },
+      "CookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "access_token",
+        "description": "HttpOnly cookie access_token"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "General"
+        ],
+        "summary": "Health check API",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API is running"
+          }
+        }
+      }
+    },
+    "/health/query": {
+      "get": {
+        "tags": [
+          "General"
+        ],
+        "summary": "Database connection health check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Database connected"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login pengguna",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "admin@ab-medical.local"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "rahasia123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil, cookie access_token diset & data user dikembalikan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Login berhasil."
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id_user": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "nama": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "sales",
+                            "sales_manager",
+                            "director",
+                            "admin"
+                          ]
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "no_telp": {
+                          "type": "string"
+                        },
+                        "id_squad": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "is_active": {
+                          "type": "boolean"
+                        },
+                        "must_change_password": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email atau password salah"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Refresh access token via refresh_token cookie",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Token berhasil dirotasi"
+          },
+          "401": {
+            "description": "Sesi tidak valid"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout pengguna (membersihkan cookie auth)",
+        "responses": {
+          "200": {
+            "description": "Logout berhasil"
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ganti password sendiri (mengubah must_change_password menjadi false)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "current_password",
+                  "new_password"
+                ],
+                "properties": {
+                  "current_password": {
+                    "type": "string",
+                    "example": "rahasia123"
+                  },
+                  "new_password": {
+                    "type": "string",
+                    "example": "PasswordBaru#123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password berhasil diubah"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get profil pengguna yang sedang login",
+        "responses": {
+          "200": {
+            "description": "Data user login"
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Daftar semua pengguna (pagination & filters)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "nama",
+                "role"
+              ],
+              "default": "created_at"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sales",
+                "sales_manager",
+                "director",
+                "admin"
+              ]
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of users"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Buat pengguna baru (Director / Admin only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama",
+                  "role",
+                  "email",
+                  "no_telp",
+                  "password"
+                ],
+                "properties": {
+                  "nama": {
+                    "type": "string",
+                    "example": "John Doe"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "sales",
+                      "sales_manager",
+                      "director",
+                      "admin"
+                    ],
+                    "example": "sales"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "johndoe@ab-medical.local"
+                  },
+                  "no_telp": {
+                    "type": "string",
+                    "example": "08123456789"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "Password123!"
+                  },
+                  "id_squad": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "send_credentials": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "must_change_password": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created"
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update profil sendiri (nama / no_telp)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "no_telp": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil berhasil diperbarui"
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get detail user by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail user"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update user data (Director / Admin only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "sales",
+                      "sales_manager",
+                      "director",
+                      "admin"
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "no_telp": {
+                    "type": "string"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "id_squad": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "biaya_bulanan": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Hapus user (Director / Admin only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User deleted"
+          }
+        }
+      }
+    },
+    "/users/{id}/reset-password": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Reset password user (Director / Admin only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "new_password"
+                ],
+                "properties": {
+                  "new_password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "NewPass123!"
+                  },
+                  "must_change_password": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset"
+          }
+        }
+      }
+    },
+    "/squads": {
+      "get": {
+        "tags": [
+          "Squads"
+        ],
+        "summary": "Daftar semua squad sales",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of squads"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Squads"
+        ],
+        "summary": "Buat squad baru (Director / Admin only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama_squad"
+                ],
+                "properties": {
+                  "nama_squad": {
+                    "type": "string",
+                    "example": "Squad Jabodetabek 1"
+                  },
+                  "id_supervisor": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Squad created"
+          }
+        }
+      }
+    },
+    "/squads/{id}": {
+      "get": {
+        "tags": [
+          "Squads"
+        ],
+        "summary": "Get squad detail by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Squad detail"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Squads"
+        ],
+        "summary": "Update squad (Director / Admin only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama_squad": {
+                    "type": "string"
+                  },
+                  "id_supervisor": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Squad updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Squads"
+        ],
+        "summary": "Hapus squad (Director / Admin only)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Squad deleted"
+          }
+        }
+      }
+    },
+    "/pelanggan": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Daftar semua pelanggan/outlet (lengkap dengan tiket_aktif, total_kunjungan, estimasi_nilai)",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          },
+          {
+            "name": "tipe_outlet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Aktif",
+                "Nonaktif",
+                "Prospek"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of pelanggan"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Tambah pelanggan baru (multipart/form-data with file foto)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama_outlet",
+                  "tipe_outlet",
+                  "alamat",
+                  "latitude",
+                  "longitude",
+                  "radius_kunjungan",
+                  "file"
+                ],
+                "properties": {
+                  "nama_outlet": {
+                    "type": "string",
+                    "example": "RS Medika Husada"
+                  },
+                  "tipe_outlet": {
+                    "type": "string",
+                    "example": "Rumah Sakit"
+                  },
+                  "alamat": {
+                    "type": "string",
+                    "example": "Jl. Gatot Subroto No. 12"
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "example": -6.229728
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "example": 106.829518
+                  },
+                  "radius_kunjungan": {
+                    "type": "number",
+                    "example": 100
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto outlet (JPG/PNG/WebP)"
+                  },
+                  "kontak": {
+                    "type": "string",
+                    "description": "JSON string of PIC array: [{ nama, jabatan, no_telp, email }]"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pelanggan created"
+          }
+        }
+      }
+    },
+    "/pelanggan/{id}": {
+      "get": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Detail pelanggan by ID (lengkap dengan kontak_list, tiket_aktif, total_kunjungan, estimasi_nilai)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail pelanggan"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Update data pelanggan (multipart/form-data optional file)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama_outlet": {
+                    "type": "string"
+                  },
+                  "tipe_outlet": {
+                    "type": "string"
+                  },
+                  "alamat": {
+                    "type": "string"
+                  },
+                  "latitude": {
+                    "type": "number"
+                  },
+                  "longitude": {
+                    "type": "number"
+                  },
+                  "radius_kunjungan": {
+                    "type": "number"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pelanggan updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pelanggan"
+        ],
+        "summary": "Hapus pelanggan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pelanggan deleted"
+          }
+        }
+      }
+    },
+    "/kontak": {
+      "post": {
+        "tags": [
+          "Kontak"
+        ],
+        "summary": "Tambah kontak PIC baru untuk outlet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pelanggan",
+                  "nama",
+                  "jabatan",
+                  "no_telp",
+                  "email"
+                ],
+                "properties": {
+                  "id_pelanggan": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "nama": {
+                    "type": "string",
+                    "example": "dr. Budi Setiawan"
+                  },
+                  "jabatan": {
+                    "type": "string",
+                    "example": "Kepala Pengadaan"
+                  },
+                  "no_telp": {
+                    "type": "string",
+                    "example": "081234567890"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "budi@rsmedika.id"
+                  },
+                  "kategori_peran": {
+                    "type": "string",
+                    "example": "Decision Maker"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kontak created"
+          }
+        }
+      }
+    },
+    "/kontak/{id}": {
+      "patch": {
+        "tags": [
+          "Kontak"
+        ],
+        "summary": "Update kontak PIC",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama": {
+                    "type": "string"
+                  },
+                  "jabatan": {
+                    "type": "string"
+                  },
+                  "no_telp": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "kategori_peran": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kontak updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Kontak"
+        ],
+        "summary": "Hapus kontak PIC",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kontak deleted"
+          }
+        }
+      }
+    },
+    "/tahap-kanban": {
+      "get": {
+        "tags": [
+          "Tahap Kanban"
+        ],
+        "summary": "Daftar semua tahapan Kanban",
+        "responses": {
+          "200": {
+            "description": "List of stages"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tahap Kanban"
+        ],
+        "summary": "Tambah kolom tahap Kanban baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nama_tahap",
+                  "urutan",
+                  "jenis_tahap"
+                ],
+                "properties": {
+                  "nama_tahap": {
+                    "type": "string",
+                    "example": "Presentasi Teknis"
+                  },
+                  "urutan": {
+                    "type": "integer",
+                    "example": 3
+                  },
+                  "jenis_tahap": {
+                    "type": "string",
+                    "enum": [
+                      "visit",
+                      "kebutuhan",
+                      "opportunity",
+                      "follow_up",
+                      "quotation",
+                      "po",
+                      "revenue",
+                      "lainnya"
+                    ],
+                    "example": "follow_up"
+                  },
+                  "is_tahap_akhir": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "is_aktif": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "dotColor": {
+                    "type": "string",
+                    "example": "#14B8A6"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tahap created"
+          }
+        }
+      }
+    },
+    "/tahap-kanban/{id}": {
+      "patch": {
+        "tags": [
+          "Tahap Kanban"
+        ],
+        "summary": "Update tahap Kanban",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama_tahap": {
+                    "type": "string"
+                  },
+                  "urutan": {
+                    "type": "integer"
+                  },
+                  "jenis_tahap": {
+                    "type": "string"
+                  },
+                  "is_tahap_akhir": {
+                    "type": "boolean"
+                  },
+                  "is_aktif": {
+                    "type": "boolean"
+                  },
+                  "dotColor": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tahap updated"
+          }
+        }
+      }
+    },
+    "/tiket": {
+      "get": {
+        "tags": [
+          "Tiket Kanban"
+        ],
+        "summary": "Daftar tiket prospek kanban",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          {
+            "name": "id_tahap",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_pelanggan",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "won",
+                "lost"
+              ]
+            }
+          },
+          {
+            "name": "prioritas",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rendah",
+                "sedang",
+                "tinggi"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of tickets"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tiket Kanban"
+        ],
+        "summary": "Buat tiket prospek baru (memicu Pusher notifikasi ke Manager/Director)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_pelanggan",
+                  "id_user",
+                  "id_tahap",
+                  "judul",
+                  "estimasi_nilai",
+                  "estimasi_closing",
+                  "status",
+                  "kebutuhan_pelanggan",
+                  "prioritas",
+                  "posisi"
+                ],
+                "properties": {
+                  "id_pelanggan": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_user": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_tahap": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_kontak": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "judul": {
+                    "type": "string",
+                    "example": "Pengadaan Mesin USG 4D"
+                  },
+                  "estimasi_nilai": {
+                    "type": "number",
+                    "example": 120000000
+                  },
+                  "estimasi_closing": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-12-31T00:00:00.000Z"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "won",
+                      "lost"
+                    ],
+                    "default": "open"
+                  },
+                  "kebutuhan_pelanggan": {
+                    "type": "string",
+                    "example": "Kebutuhan poli kandungan baru"
+                  },
+                  "prioritas": {
+                    "type": "string",
+                    "enum": [
+                      "rendah",
+                      "sedang",
+                      "tinggi"
+                    ],
+                    "default": "sedang"
+                  },
+                  "posisi": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tiket created"
+          }
+        }
+      }
+    },
+    "/tiket/{id}": {
+      "get": {
+        "tags": [
+          "Tiket Kanban"
+        ],
+        "summary": "Detail tiket beserta riwayat tahap, aktivitas, penawaran, dan PO",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail tiket lengkap"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tiket Kanban"
+        ],
+        "summary": "Update tiket (termasuk drag & drop pindah tahap kanban, status won/lost)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id_tahap": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_user": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_kontak": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "judul": {
+                    "type": "string"
+                  },
+                  "estimasi_nilai": {
+                    "type": "number"
+                  },
+                  "estimasi_closing": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "won",
+                      "lost"
+                    ]
+                  },
+                  "kebutuhan_pelanggan": {
+                    "type": "string"
+                  },
+                  "prioritas": {
+                    "type": "string",
+                    "enum": [
+                      "rendah",
+                      "sedang",
+                      "tinggi"
+                    ]
+                  },
+                  "posisi": {
+                    "type": "integer"
+                  },
+                  "alasan_lost": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "tanggal_closing": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tiket updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tiket Kanban"
+        ],
+        "summary": "Hapus tiket prospek",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tiket deleted"
+          }
+        }
+      }
+    },
+    "/aktivitas": {
+      "get": {
+        "tags": [
+          "Aktivitas"
+        ],
+        "summary": "Daftar aktivitas log sales",
+        "parameters": [
+          {
+            "name": "id_tiket",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of activities"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Aktivitas"
+        ],
+        "summary": "Tambah log aktivitas pada tiket prospek",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_tiket",
+                  "tanggal",
+                  "catatan",
+                  "jenis_kegiatan"
+                ],
+                "properties": {
+                  "id_tiket": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "tanggal": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2026-11-29T10:00:00.000Z"
+                  },
+                  "catatan": {
+                    "type": "string",
+                    "example": "Diskusi spesifikasi produk bersama dr. Budi"
+                  },
+                  "jenis_kegiatan": {
+                    "type": "string",
+                    "enum": [
+                      "visit",
+                      "kebutuhan",
+                      "opportunity",
+                      "follow_up",
+                      "quotation",
+                      "po",
+                      "revenue"
+                    ]
+                  },
+                  "jadwal_follow_up": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Aktivitas created"
+          }
+        }
+      }
+    },
+    "/aktivitas/{id}": {
+      "patch": {
+        "tags": [
+          "Aktivitas"
+        ],
+        "summary": "Update log aktivitas",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "catatan": {
+                    "type": "string"
+                  },
+                  "jadwal_follow_up": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aktivitas updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Aktivitas"
+        ],
+        "summary": "Hapus log aktivitas",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktivitas deleted"
+          }
+        }
+      }
+    },
+    "/bukti-kunjungan": {
+      "post": {
+        "tags": [
+          "Bukti Kunjungan"
+        ],
+        "summary": "Upload bukti check-in kunjungan GPS & Foto",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_aktivitas",
+                  "latitude",
+                  "longitude",
+                  "jarak_klien",
+                  "dalam_radius",
+                  "file"
+                ],
+                "properties": {
+                  "id_aktivitas": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "example": -6.229728
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "example": 106.829518
+                  },
+                  "jarak_klien": {
+                    "type": "number",
+                    "example": 25.5
+                  },
+                  "dalam_radius": {
+                    "type": "boolean",
+                    "example": true
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Foto selfie / lokasi"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bukti kunjungan saved"
+          }
+        }
+      }
+    },
+    "/penawaran": {
+      "post": {
+        "tags": [
+          "Penawaran"
+        ],
+        "summary": "Buat surat penawaran harga",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_tiket",
+                  "nomor_surat",
+                  "nilai_penawaran",
+                  "status"
+                ],
+                "properties": {
+                  "id_tiket": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_aktivitas": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "nomor_surat": {
+                    "type": "string",
+                    "example": "SPH/ABM/2026/XI/001"
+                  },
+                  "nilai_penawaran": {
+                    "type": "number",
+                    "example": 125000000
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "dikirim",
+                      "diterima",
+                      "ditolak"
+                    ],
+                    "default": "dikirim"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Penawaran created"
+          }
+        }
+      }
+    },
+    "/purchase-order": {
+      "post": {
+        "tags": [
+          "Purchase Order"
+        ],
+        "summary": "Upload / buat Purchase Order (PO)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id_tiket",
+                  "nomor_po",
+                  "nilai_po",
+                  "tanggal_po",
+                  "status"
+                ],
+                "properties": {
+                  "id_tiket": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "id_aktivitas": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "id_penawaran": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "nomor_po": {
+                    "type": "string",
+                    "example": "PO-RSMH-2026-99"
+                  },
+                  "nilai_po": {
+                    "type": "number",
+                    "example": 120000000
+                  },
+                  "tanggal_po": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "diterima",
+                      "diproses",
+                      "selesai",
+                      "dibatalkan"
+                    ],
+                    "default": "diterima"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "PO created"
+          }
+        }
+      }
+    },
+    "/notifikasi": {
+      "get": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Daftar notifikasi user yang sedang login",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List notifikasi & unread count"
+          }
+        }
+      }
+    },
+    "/notifikasi/{id}/read": {
+      "patch": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Tandai 1 notifikasi sudah dibaca",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Marked as read"
+          }
+        }
+      }
+    },
+    "/notifikasi/read-all": {
+      "patch": {
+        "tags": [
+          "Notifikasi"
+        ],
+        "summary": "Tandai semua notifikasi sudah dibaca",
+        "responses": {
+          "200": {
+            "description": "All marked as read"
+          }
+        }
+      }
+    },
+    "/pusher/auth": {
+      "post": {
+        "tags": [
+          "Pusher Realtime"
+        ],
+        "summary": "Otorisasi private channel Pusher untuk WebSockets di FE",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "socket_id",
+                  "channel_name"
+                ],
+                "properties": {
+                  "socket_id": {
+                    "type": "string",
+                    "example": "1234.5678"
+                  },
+                  "channel_name": {
+                    "type": "string",
+                    "example": "private-user-c01476d0-6ce5-4ff1-8846-9d32b536fa5b"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Auth token Pusher"
+          },
+          "403": {
+            "description": "Dilarang akses channel user lain"
+          }
+        }
+      }
+    },
+    "/analytics/siklus-penjualan": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Metrik durasi siklus penjualan closing tiket",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-11-01"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-11-30"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tipe_outlet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Durasi rata-rata, tercepat, terlama, dan daftar tiket closing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "jumlah_tiket": {
+                          "type": "integer"
+                        },
+                        "rata_rata_hari": {
+                          "type": "number"
+                        },
+                        "tercepat_hari": {
+                          "type": "number"
+                        },
+                        "terlama_hari": {
+                          "type": "number"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/performa-sales": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Performa sales (kunjungan, closing won, revenue, ROI & biaya)",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ringkasan & performa sales"
+          }
+        }
+      }
+    },
+    "/analytics/top-spenders": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Daftar outlet/pelanggan dengan revenue PO tertinggi",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top spenders list"
+          }
+        }
+      }
+    },
+    "/analytics/kunjungan-per-outlet": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Laporan per outlet berapa kali dikunjungi, jumlah tiket, dan total revenue",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tipe_outlet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar outlet dan jumlah kunjungan"
+          }
+        }
+      }
+    },
+    "/analytics/sales-closing-outlet": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Laporan sales tutup/closing paling banyak mengunjungi outlet mana",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar sales dengan outlet terbanyak dikunjungi & outlet closing"
+          }
+        }
+      }
+    },
+    "/analytics/rekap-outlet-kunjungan-closing": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Rekap gabungan kunjungan outlet dan closing sales per outlet",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "id_user",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id_squad",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tipe_outlet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rekap lengkap kunjungan dan performa closing tiap outlet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "ringkasan": {
+                          "type": "object",
+                          "properties": {
+                            "total_outlet": {
+                              "type": "integer"
+                            },
+                            "total_kunjungan": {
+                              "type": "integer"
+                            },
+                            "total_tiket_closing": {
+                              "type": "integer"
+                            },
+                            "total_revenue_closing": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id_pelanggan": {
+                                "type": "string"
+                              },
+                              "nama_outlet": {
+                                "type": "string"
+                              },
+                              "tipe_outlet": {
+                                "type": "string"
+                              },
+                              "alamat": {
+                                "type": "string"
+                              },
+                              "total_kunjungan": {
+                                "type": "integer"
+                              },
+                              "total_tiket_closing": {
+                                "type": "integer"
+                              },
+                              "total_revenue_closing": {
+                                "type": "number"
+                              },
+                              "sales_paling_sering_kunjung": {
+                                "type": "object",
+                                "nullable": true
+                              },
+                              "sales_paling_banyak_closing": {
+                                "type": "object",
+                                "nullable": true
+                              },
+                              "daftar_sales": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

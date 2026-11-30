@@ -39,6 +39,8 @@ export const updateTiketSchema = nonEmptyUpdate(
   createTiketSchema.partial().extend({
     create_stage_document: z.boolean().optional(),
     nilai_dokumen: optionalNumber("Nilai dokumen", { min: 0 }),
+    harga_final: z.number().positive({ message: "Harga final harus bernilai positif" }).nullable().optional(),
+    catatan_harga_final: z.string().trim().max(1000, { message: "Catatan harga final maksimal 1000 karakter" }).nullable().optional(),
   })
 );
 

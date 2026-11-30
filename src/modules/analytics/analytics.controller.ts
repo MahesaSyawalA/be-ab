@@ -5,7 +5,6 @@ import type { AnalyticsFilters } from "./analytics.types.ts";
 
 const DAY = 86_400_000;
 
-/** Default periode: bulan berjalan. `to` dari client inklusif, disimpan eksklusif (+1 hari). */
 function parseQuery(req: Request, res: Response): { filters: AnalyticsFilters; limit: number } | null {
   const parsed = analyticsQuerySchema.safeParse(req.query);
   if (!parsed.success) {
@@ -35,7 +34,6 @@ export const analyticsController = {
     const q = parseQuery(req, res);
     if (!q) return;
     const data = await analyticsService.performaSales(q.filters);
-    // Gaji/biaya & ROI hanya untuk direktur/admin.
     if (req.user?.role === "sales_manager") {
       data.ringkasan.total_biaya = null;
       data.ringkasan.roi_persen = null;
@@ -47,5 +45,20 @@ export const analyticsController = {
   async topSpenders(req: Request, res: Response) {
     const q = parseQuery(req, res);
     if (q) res.status(200).json({ data: await analyticsService.topSpenders(q.filters, q.limit) });
+  },
+
+  async kunjunganPerOutlet(req: Request, res: Response) {
+    const q = parseQuery(req, res);
+    if (q) res.status(200).json({ data: await analyticsService.kunjunganPerOutlet(q.filters) });
+  },
+
+  async salesClosingOutlet(req: Request, res: Response) {
+    const q = parseQuery(req, res);
+    if (q) res.status(200).json({ data: await analyticsService.salesClosingOutlet(q.filters) });
+  },
+
+  async rekapOutletKunjunganClosing(req: Request, res: Response) {
+    const q = parseQuery(req, res);
+    if (q) res.status(200).json({ data: await analyticsService.rekapOutletKunjunganClosing(q.filters) });
   },
 };

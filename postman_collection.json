@@ -1,0 +1,1868 @@
+{
+  "info": {
+    "name": "AB Medical Sales Tracking API",
+    "description": "Dokumentasi lengkap REST API Backend AB Medical untuk import ke Apidog atau Swagger UI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "General",
+      "item": [
+        {
+          "name": "Health check API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Database connection health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/query",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "query"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login pengguna",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ab-medical.local\",\n  \"password\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.accessToken) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.data.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh access token via refresh_token cookie",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Logout pengguna (membersihkan cookie auth)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Ganti password sendiri (mengubah must_change_password menjadi false)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "change-password"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"rahasia123\",\n  \"new_password\": \"PasswordBaru#123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get profil pengguna yang sedang login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Daftar semua pengguna (pagination & filters)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=10&order=desc&sort_by=created_at&role=&id_squad=&is_active=&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": ""
+                },
+                {
+                  "key": "order",
+                  "value": "desc",
+                  "description": ""
+                },
+                {
+                  "key": "sort_by",
+                  "value": "created_at",
+                  "description": ""
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "is_active",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Buat pengguna baru (Director / Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"John Doe\",\n  \"role\": \"sales\",\n  \"email\": \"johndoe@ab-medical.local\",\n  \"no_telp\": \"08123456789\",\n  \"password\": \"Password123!\",\n  \"id_squad\": \"\",\n  \"send_credentials\": true,\n  \"must_change_password\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update profil sendiri (nama / no_telp)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"\",\n  \"no_telp\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get detail user by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update user data (Director / Admin only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"\",\n  \"role\": \"\",\n  \"email\": \"\",\n  \"no_telp\": \"\",\n  \"is_active\": \"\",\n  \"id_squad\": \"\",\n  \"biaya_bulanan\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus user (Director / Admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset password user (Director / Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/reset-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                ":id",
+                "reset-password"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_password\": \"NewPass123!\",\n  \"must_change_password\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Squads",
+      "item": [
+        {
+          "name": "Daftar semua squad sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/squads?page=1&limit=10&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "squads"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Buat squad baru (Director / Admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/squads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "squads"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_squad\": \"Squad Jabodetabek 1\",\n  \"id_supervisor\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get squad detail by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/squads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "squads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update squad (Director / Admin only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/squads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "squads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_squad\": \"\",\n  \"id_supervisor\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus squad (Director / Admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/squads/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "squads",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pelanggan",
+      "item": [
+        {
+          "name": "Daftar semua pelanggan/outlet (lengkap dengan tiket_aktif, total_kunjungan, estimasi_nilai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pelanggan?page=1&limit=10&order=desc&tipe_outlet=&status=&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pelanggan"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": ""
+                },
+                {
+                  "key": "order",
+                  "value": "desc",
+                  "description": ""
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Tambah pelanggan baru (multipart/form-data with file foto)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pelanggan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pelanggan"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama_outlet",
+                  "value": "RS Medika Husada",
+                  "type": "text"
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "Rumah Sakit",
+                  "type": "text"
+                },
+                {
+                  "key": "alamat",
+                  "value": "Jl. Gatot Subroto No. 12",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "-6.229728",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "106.829518",
+                  "type": "text"
+                },
+                {
+                  "key": "radius_kunjungan",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "kontak",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail pelanggan by ID (lengkap dengan kontak_list, tiket_aktif, total_kunjungan, estimasi_nilai)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pelanggan/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pelanggan",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update data pelanggan (multipart/form-data optional file)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pelanggan/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pelanggan",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama_outlet",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "alamat",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "radius_kunjungan",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus pelanggan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pelanggan/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pelanggan",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kontak",
+      "item": [
+        {
+          "name": "Tambah kontak PIC baru untuk outlet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kontak",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kontak"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pelanggan\": \"\",\n  \"nama\": \"dr. Budi Setiawan\",\n  \"jabatan\": \"Kepala Pengadaan\",\n  \"no_telp\": \"081234567890\",\n  \"email\": \"budi@rsmedika.id\",\n  \"kategori_peran\": \"Decision Maker\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update kontak PIC",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/kontak/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kontak",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"\",\n  \"jabatan\": \"\",\n  \"no_telp\": \"\",\n  \"email\": \"\",\n  \"kategori_peran\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus kontak PIC",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/kontak/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "kontak",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tahap Kanban",
+      "item": [
+        {
+          "name": "Daftar semua tahapan Kanban",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tahap-kanban",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tahap-kanban"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Tambah kolom tahap Kanban baru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tahap-kanban",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tahap-kanban"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_tahap\": \"Presentasi Teknis\",\n  \"urutan\": 3,\n  \"jenis_tahap\": \"follow_up\",\n  \"is_tahap_akhir\": false,\n  \"is_aktif\": true,\n  \"dotColor\": \"#14B8A6\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update tahap Kanban",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tahap-kanban/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tahap-kanban",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_tahap\": \"\",\n  \"urutan\": \"\",\n  \"jenis_tahap\": \"\",\n  \"is_tahap_akhir\": \"\",\n  \"is_aktif\": \"\",\n  \"dotColor\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tiket Kanban",
+      "item": [
+        {
+          "name": "Daftar tiket prospek kanban",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tiket?page=1&limit=50&id_tahap=&id_user=&id_pelanggan=&status=&prioritas=&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tiket"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": ""
+                },
+                {
+                  "key": "id_tahap",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_pelanggan",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "prioritas",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Buat tiket prospek baru (memicu Pusher notifikasi ke Manager/Director)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tiket",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tiket"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_pelanggan\": \"\",\n  \"id_user\": \"\",\n  \"id_tahap\": \"\",\n  \"id_kontak\": \"\",\n  \"judul\": \"Pengadaan Mesin USG 4D\",\n  \"estimasi_nilai\": 120000000,\n  \"estimasi_closing\": \"2026-12-31T00:00:00.000Z\",\n  \"status\": \"open\",\n  \"kebutuhan_pelanggan\": \"Kebutuhan poli kandungan baru\",\n  \"prioritas\": \"sedang\",\n  \"posisi\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Detail tiket beserta riwayat tahap, aktivitas, penawaran, dan PO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tiket/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tiket",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update tiket (termasuk drag & drop pindah tahap kanban, status won/lost)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tiket/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tiket",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tahap\": \"\",\n  \"id_user\": \"\",\n  \"id_kontak\": \"\",\n  \"judul\": \"\",\n  \"estimasi_nilai\": \"\",\n  \"estimasi_closing\": \"\",\n  \"status\": \"\",\n  \"kebutuhan_pelanggan\": \"\",\n  \"prioritas\": \"\",\n  \"posisi\": \"\",\n  \"alasan_lost\": \"\",\n  \"tanggal_closing\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus tiket prospek",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tiket/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tiket",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aktivitas",
+      "item": [
+        {
+          "name": "Daftar aktivitas log sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/aktivitas?id_tiket=&id_user=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aktivitas"
+              ],
+              "query": [
+                {
+                  "key": "id_tiket",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Tambah log aktivitas pada tiket prospek",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/aktivitas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aktivitas"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tiket\": \"\",\n  \"tanggal\": \"2026-11-29T10:00:00.000Z\",\n  \"catatan\": \"Diskusi spesifikasi produk bersama dr. Budi\",\n  \"jenis_kegiatan\": \"\",\n  \"jadwal_follow_up\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update log aktivitas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/aktivitas/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aktivitas",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"\",\n  \"jadwal_follow_up\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus log aktivitas",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/aktivitas/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "aktivitas",
+                ":id"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bukti Kunjungan",
+      "item": [
+        {
+          "name": "Upload bukti check-in kunjungan GPS & Foto",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bukti-kunjungan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bukti-kunjungan"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_aktivitas",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "-6.229728",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "106.829518",
+                  "type": "text"
+                },
+                {
+                  "key": "jarak_klien",
+                  "value": "25.5",
+                  "type": "text"
+                },
+                {
+                  "key": "dalam_radius",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Penawaran",
+      "item": [
+        {
+          "name": "Buat surat penawaran harga",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/penawaran",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "penawaran"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tiket\": \"\",\n  \"id_aktivitas\": \"\",\n  \"nomor_surat\": \"SPH/ABM/2026/XI/001\",\n  \"nilai_penawaran\": 125000000,\n  \"status\": \"dikirim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchase Order",
+      "item": [
+        {
+          "name": "Upload / buat Purchase Order (PO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/purchase-order",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "purchase-order"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tiket\": \"\",\n  \"id_aktivitas\": \"\",\n  \"id_penawaran\": \"\",\n  \"nomor_po\": \"PO-RSMH-2026-99\",\n  \"nilai_po\": 120000000,\n  \"tanggal_po\": \"\",\n  \"status\": \"diterima\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifikasi",
+      "item": [
+        {
+          "name": "Daftar notifikasi user yang sedang login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifikasi?limit=20&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifikasi"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": ""
+                },
+                {
+                  "key": "order",
+                  "value": "desc",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Tandai 1 notifikasi sudah dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifikasi/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifikasi",
+                ":id",
+                "read"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tandai semua notifikasi sudah dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifikasi/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifikasi",
+                "read-all"
+              ],
+              "query": [],
+              "variable": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pusher Realtime",
+      "item": [
+        {
+          "name": "Otorisasi private channel Pusher untuk WebSockets di FE",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pusher/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pusher",
+                "auth"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"socket_id\": \"1234.5678\",\n  \"channel_name\": \"private-user-c01476d0-6ce5-4ff1-8846-9d32b536fa5b\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Metrik durasi siklus penjualan closing tiket",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/siklus-penjualan?from=2026-11-01&to=2026-11-30&id_user=&id_squad=&tipe_outlet=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "siklus-penjualan"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-01",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "2026-11-30",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Performa sales (kunjungan, closing won, revenue, ROI & biaya)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/performa-sales?from=&to=&id_user=&id_squad=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "performa-sales"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Daftar outlet/pelanggan dengan revenue PO tertinggi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/top-spenders?from=&to=&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "top-spenders"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Laporan per outlet berapa kali dikunjungi, jumlah tiket, dan total revenue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/kunjungan-per-outlet?from=&to=&id_user=&id_squad=&tipe_outlet=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "kunjungan-per-outlet"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Laporan sales tutup/closing paling banyak mengunjungi outlet mana",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/sales-closing-outlet?from=&to=&id_user=&id_squad=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "sales-closing-outlet"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "to",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "description": ""
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "description": ""
+                }
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Rekap Gabungan Outlet (Kunjungan & Closing)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics/rekap-outlet-kunjungan-closing?from=2026-11-01&to=2026-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "rekap-outlet-kunjungan-closing"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2026-11-30"
+                },
+                {
+                  "key": "id_user",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "id_squad",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "tipe_outlet",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
