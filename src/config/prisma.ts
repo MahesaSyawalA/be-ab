@@ -48,7 +48,10 @@ export const prisma = new PrismaClient({ adapter }).$extends({
     user: {
       biaya_bulanan: { needs: { biaya_bulanan: true }, compute: (r) => (r.biaya_bulanan ? num(r.biaya_bulanan) : null) },
     },
-    tiket: { estimasi_nilai: { needs: { estimasi_nilai: true }, compute: (r) => num(r.estimasi_nilai) } },
+    tiket: {
+      estimasi_nilai: { needs: { estimasi_nilai: true }, compute: (r) => num(r.estimasi_nilai) },
+      harga_final: { needs: { harga_final: true }, compute: (r) => (r.harga_final != null ? num(r.harga_final) : null) },
+    },
     penawaran: { total_nilai: { needs: { total_nilai: true }, compute: (r) => num(r.total_nilai) } },
     purchaseOrder: {
       nilai_po: { needs: { nilai_po: true }, compute: (r) => num(r.nilai_po) },

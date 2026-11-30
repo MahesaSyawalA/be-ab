@@ -46,6 +46,12 @@ export const purchaseOrderService = {
         throw new Error(`Nomor PO '${data.no_po}' already exists.`);
       }
     }
+    if (data.nilai_po !== undefined && data.nilai_revenue === undefined) {
+      const existing = await purchaseOrderRepository.getById(id);
+      if (existing?.tanggal_revenue && existing.status !== "dibatalkan") {
+        return purchaseOrderRepository.update(id, { ...data, nilai_revenue: data.nilai_po });
+      }
+    }
     return purchaseOrderRepository.update(id, data);
   },
 

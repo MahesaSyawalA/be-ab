@@ -182,6 +182,8 @@ model Tiket {
   tanggal_penawaran_awal DateTime?
   tanggal_closing        DateTime?
   alasan_lost            String?        @db.Text
+  harga_final            Decimal?       @db.Decimal(18, 2)
+  catatan_harga_final    String?        @db.Text
   created_at             DateTime       @default(now())
   updated_at             DateTime       @updatedAt
 

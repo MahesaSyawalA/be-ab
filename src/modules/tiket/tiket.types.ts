@@ -30,6 +30,8 @@ export interface Tiket {
   tanggal_penawaran_awal: Date | string | null;
   tanggal_closing: Date | string | null;
   alasan_lost: string | null;
+  harga_final: number | null;
+  catatan_harga_final: string | null;
   created_at: Date | string;
   updated_at: Date | string;
 }
@@ -90,6 +92,8 @@ export interface CreateTiketInput {
   tanggal_penawaran_awal?: string | Date | null;
   tanggal_closing?: string | Date | null;
   alasan_lost?: string | null;
+  harga_final?: number | null;
+  catatan_harga_final?: string | null;
   create_stage_document?: boolean;
   tanggal_dokumen?: string | Date | null;
   nilai_dokumen?: number;
@@ -110,6 +114,8 @@ export interface UpdateTiketInput {
   tanggal_penawaran_awal?: string | Date | null;
   tanggal_closing?: string | Date | null;
   alasan_lost?: string | null;
+  harga_final?: number | null;
+  catatan_harga_final?: string | null;
   create_stage_document?: boolean;
   tanggal_dokumen?: string | Date | null;
   nilai_dokumen?: number;
