@@ -9,6 +9,7 @@ import type {
   RiwayatTahapWithDetails,
 } from "../riwayat-tahap/riwayat-tahap.types.ts";
 import type { Penawaran } from "../penawaran/penawaran.types.ts";
+import type { PurchaseOrder } from "../purchase-order/purchase-order.types.ts";
 
 export type TiketStatus = "open" | "won" | "lost";
 export type TiketPrioritas = "rendah" | "sedang" | "tinggi";
@@ -62,6 +63,7 @@ export interface TiketWithDetails extends Tiket {
   aktivitas_list?: AktivitasWithDetails[];
   riwayat_list?: RiwayatTahapWithDetails[];
   penawaran_list?: Penawaran[];
+  purchase_order_list?: PurchaseOrder[];
   /** Hari dari masuk tahap quotation sampai revenue; null bila belum closing. */
   durasi_siklus_hari: number | null;
   /** Jumlah penawaran/revisi yang sudah dibuat; form quotation berikutnya = jumlah + 1. */

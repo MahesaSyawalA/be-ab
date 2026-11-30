@@ -52,6 +52,7 @@ function matchPurchaseOrder(act: any, purchaseOrders: any[], usedPoIds: Set<stri
     }, available[0]);
   usedPoIds.add(matched.id_po);
   return {
+    id_po: matched.id_po,
     no_po: matched.no_po,
     tanggal_po: matched.tanggal_po,
     nilai_po: matched.nilai_po,
@@ -246,6 +247,7 @@ export function mapToTiketWithDetails(raw: any): TiketWithDetails {
       waktu_label: new Date(rw.waktu_pindah).toLocaleDateString("id-ID"),
     })),
     penawaran_list: raw.penawaran ?? [],
+    purchase_order_list: raw.purchase_order ?? [],
   };
 }
 
